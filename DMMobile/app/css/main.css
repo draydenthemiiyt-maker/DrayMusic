@@ -1521,6 +1521,7 @@ button.lyrics-fab:active {
     height: 24px;
     margin: 0;
     transform: translateX(-50%) rotate(270deg);
+    touch-action: none;
 }
 
 .eq-slider-col label {

@@ -230,7 +230,7 @@ function createWindow() {
     const win = new BrowserWindow({
         width: 1200,
         height: 800,
-        minWidth: 300,
+        minWidth: 801,
         minHeight: 123,
         frame: process.platform !== 'win32',
         ...(process.platform === 'darwin' ? {

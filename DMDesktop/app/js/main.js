@@ -209,6 +209,9 @@ var pendingSharedSongTimestamp = null;
 var autoAdvanceNotificationSessionId = -1;
 var mediaSessionHandlersRegistered = false;
 var lastAndroidMediaUpdateAt = 0;
+var androidMediaSessionUpdateId = 0;
+var nativeArtworkDataUrlSource = '';
+var nativeArtworkDataUrlPromise = null;
 var trackSourceChanging = false;
 var trackSourceChangeId = 0;
 var artworkRequestId = 0;
@@ -751,6 +754,7 @@ function preserveAudioSource(song) {
         : playbackRequested && !DOM.audio.paused;
     var sourceChangeId = ++trackSourceChangeId;
     trackSourceChanging = true;
+    updateSeekUI(0, 0);
 
     if (shouldResume) playbackRequested = true;
     function restorePosition() {
@@ -1378,15 +1382,7 @@ function stopCurrentSong() {
     if (DOM.currentArt) DOM.currentArt.src = 'assets/icon.png';
     if (DOM.nowplayingArt) DOM.nowplayingArt.src = 'assets/icon.png';
     if (DOM.nowplayingArtBackground) DOM.nowplayingArtBackground.src = 'assets/icon.png';
-    if (DOM.seekBar) {
-        DOM.seekBar.value = 0;
-        updateRangeFill(DOM.seekBar);
-    }
-    if (DOM.seekBarNowPlaying) {
-        DOM.seekBarNowPlaying.max = 0;
-        DOM.seekBarNowPlaying.value = 0;
-        updateRangeFill(DOM.seekBarNowPlaying);
-    }
+    updateSeekUI(0, 0);
     try {
         localStorage.removeItem('drayLastSongUrl');
     } catch (e) {}
@@ -1403,11 +1399,21 @@ function stopCurrentSong() {
     updateTrayPlaybackState(false);
 }
 
-function updateSeekUI(percent) {
-    var p = clampPercent(percent);
+function updateSeekUI(currentTime, duration) {
+    var max = currentIndex !== -1 && Number.isFinite(duration) && duration > 0 ? duration : 0;
+    var value = max > 0 && Number.isFinite(currentTime)
+        ? Math.max(0, Math.min(max, currentTime))
+        : 0;
+    var p = max > 0 ? (value / max) * 100 : 0;
     if (DOM.seekBar) {
-        DOM.seekBar.value = p;
+        DOM.seekBar.max = max;
+        DOM.seekBar.value = value;
         updateRangeFill(DOM.seekBar);
+    }
+    if (DOM.seekBarNowPlaying) {
+        DOM.seekBarNowPlaying.max = max;
+        DOM.seekBarNowPlaying.value = value;
+        updateRangeFill(DOM.seekBarNowPlaying);
     }
     if (DOM.progressFill) DOM.progressFill.style.width = p + '%';
 }
@@ -1557,20 +1563,80 @@ function updateAndroidMediaSession(song) {
         title: song ? (song.title || '') : '',
         artist: song ? (song.artist || '') : '',
         album: song ? (song.album || 'DrayMusic') : 'DrayMusic',
-        artwork: song ? getNativeArtworkUrl(song) : '',
         playback: playback,
         position: audio && Number.isFinite(audio.currentTime) ? audio.currentTime : 0,
         duration: audio && Number.isFinite(audio.duration) ? audio.duration : 0
     };
 
+    var updateId = ++androidMediaSessionUpdateId;
+    var artwork = song ? getNativeArtworkUrl(song) : '';
+    if (/^blob:/i.test(artwork)) {
+        getNativeArtworkDataUrl(artwork).then(function (dataUrl) {
+            if (updateId !== androidMediaSessionUpdateId) return;
+            options.artwork = dataUrl;
+            sendAndroidMediaSessionUpdate(options);
+        }).catch(function (error) {
+            console.error('Could not prepare cached album artwork for Android:', error);
+            if (updateId !== androidMediaSessionUpdateId) return;
+            options.artwork = getNativeArtworkUrl({ art: 'assets/icon.png' });
+            sendAndroidMediaSessionUpdate(options);
+        });
+        return;
+    }
+
+    options.artwork = artwork;
+    sendAndroidMediaSessionUpdate(options);
+}
+
+function sendAndroidMediaSessionUpdate(options) {
     window.Capacitor.Plugins.AndroidMediaSession.update(options).catch(function (error) {
         console.error('Could not update Android media session:', error);
     });
 }
 
+function getNativeArtworkDataUrl(blobUrl) {
+    if (nativeArtworkDataUrlSource === blobUrl && nativeArtworkDataUrlPromise) {
+        return nativeArtworkDataUrlPromise;
+    }
+
+    nativeArtworkDataUrlSource = blobUrl;
+    nativeArtworkDataUrlPromise = new Promise(function (resolve, reject) {
+        var image = new Image();
+        image.onload = function () {
+            var canvas = document.createElement('canvas');
+            var scale = Math.min(1, 256 / Math.max(image.naturalWidth, image.naturalHeight));
+            canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+            canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+            try {
+                canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+                resolve(canvas.toDataURL('image/jpeg', 0.85));
+            } catch (error) {
+                reject(error);
+            } finally {
+                canvas.width = 0;
+                canvas.height = 0;
+            }
+        };
+        image.onerror = function () {
+            reject(new Error('Could not decode locally cached album artwork.'));
+        };
+        image.src = blobUrl;
+    }).catch(function (error) {
+        if (nativeArtworkDataUrlSource === blobUrl) {
+            nativeArtworkDataUrlSource = '';
+            nativeArtworkDataUrlPromise = null;
+        }
+        throw error;
+    });
+    return nativeArtworkDataUrlPromise;
+}
+
 function getNativeArtworkUrl(song) {
     if (!song) return '';
     var artwork = getSongArtworkUrl(song);
+    if (/^blob:/i.test(artwork) && isOnline() && /^https?:\/\//i.test(song.art || '')) {
+        artwork = song.art;
+    }
     if (!artwork || /^(https?:|data:|blob:|file:)/i.test(artwork)) return artwork;
     try {
         return new URL(artwork, document.baseURI).href;
@@ -2021,6 +2087,7 @@ function playSong(index, shouldPlay, sharedTimestamp, isAutoAdvance) {
         if (sourceChangeId === trackSourceChangeId) trackSourceChanging = false;
     }, 1500);
     DOM.audio.src = song.blobUrl || song.url;
+    updateSeekUI(0, 0);
     if (shouldPlay !== false) safePlay(DOM.audio);
     else updateTrayPlaybackState(false);
     updateTrackTimeLabels(0, 0);
@@ -3432,17 +3499,14 @@ function bindEvents() {
     });
     
     DOM.audio.addEventListener('timeupdate', function() {
-        if (DOM.seekBarNowPlaying && DOM.audio.duration) {
-            DOM.seekBarNowPlaying.max = DOM.audio.duration;
-            DOM.seekBarNowPlaying.value = DOM.audio.currentTime;
-            updateRangeFill(DOM.seekBarNowPlaying);
-        }
+        if (currentIndex === -1) return updateSeekUI(0, 0);
+        updateSeekUI(DOM.audio.currentTime, DOM.audio.duration);
     });
 
     if (DOM.seekBarNowPlaying) {
         DOM.seekBarNowPlaying.addEventListener('input', function() {
-            DOM.audio.currentTime = this.value;
-            updateRangeFill(this);
+            seekToSeconds(Number(this.value));
+            updateSeekUI(DOM.audio.currentTime, DOM.audio.duration);
             updateTrackTimeLabels(DOM.audio.currentTime, DOM.audio.duration);
         });
     }
@@ -3503,10 +3567,10 @@ if (DOM.btnCloseNowPlaying && DOM.nowplayingPane) {
         var stopSeeking = function () { if (DOM.progressWrapper) DOM.progressWrapper.classList.remove('seeking'); };
 
         bindLiveSlider(DOM.seekBar, function (e) {
-            updateSeekUI(e.target.value);
-            applySeekToAudio(e.target.value);
+            seekToSeconds(Number(e.target.value));
+            updateSeekUI(DOM.audio.currentTime, DOM.audio.duration);
             updateTrackTimeLabels(
-                (Number(e.target.value) / 100) * DOM.audio.duration,
+                DOM.audio.currentTime,
                 DOM.audio.duration
             );
         });
@@ -3529,19 +3593,17 @@ if (DOM.btnCloseNowPlaying && DOM.nowplayingPane) {
         DOM.audio.addEventListener('loadedmetadata', function () {
             trackSourceChanging = false;
             trackSourceChangeId++;
+            if (currentIndex === -1) {
+                updateSeekUI(0, 0);
+                updateTrackTimeLabels(0, 0);
+                return;
+            }
             if (pendingSharedSongTimestamp !== null) {
                 seekToSeconds(pendingSharedSongTimestamp);
                 pendingSharedSongTimestamp = null;
             }
             if (pendingSeekPercent !== null) applySeekToAudio(pendingSeekPercent);
-            if (isFinite(DOM.audio.duration)) {
-                updateSeekUI((DOM.audio.currentTime / DOM.audio.duration) * 100);
-                if (DOM.seekBarNowPlaying) {
-                    DOM.seekBarNowPlaying.max = DOM.audio.duration;
-                    DOM.seekBarNowPlaying.value = DOM.audio.currentTime;
-                    updateRangeFill(DOM.seekBarNowPlaying);
-                }
-            }
+            updateSeekUI(DOM.audio.currentTime, DOM.audio.duration);
             updateTrackTimeLabels(DOM.audio.currentTime, DOM.audio.duration);
             updatePlayback();
             if ('mediaSession' in navigator && !DOM.audio.paused) {
@@ -3561,12 +3623,11 @@ if (DOM.btnCloseNowPlaying && DOM.nowplayingPane) {
 
         DOM.audio.addEventListener('timeupdate', function () {
             if (DOM.progressWrapper && DOM.progressWrapper.classList.contains('seeking')) return;
-            if (isFinite(DOM.audio.duration)) updateSeekUI((DOM.audio.currentTime / DOM.audio.duration) * 100);
-            if (DOM.seekBarNowPlaying && isFinite(DOM.audio.duration)) {
-                DOM.seekBarNowPlaying.max = DOM.audio.duration;
-                DOM.seekBarNowPlaying.value = DOM.audio.currentTime;
-                updateRangeFill(DOM.seekBarNowPlaying);
+            if (currentIndex === -1) {
+                updateSeekUI(0, 0);
+                return;
             }
+            updateSeekUI(DOM.audio.currentTime, DOM.audio.duration);
             updateTrackTimeLabels(DOM.audio.currentTime, DOM.audio.duration);
             if ('mediaSession' in navigator && typeof navigator.mediaSession.setPositionState === 'function') {
                 try {

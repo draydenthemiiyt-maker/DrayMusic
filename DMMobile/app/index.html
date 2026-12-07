@@ -201,16 +201,16 @@
                             <h3>Equalizer</h3>
                             <div class="eq-sliders 10-band">
                                 <!-- What you lookin at? Can you make yourself useful and join the DraydenYT Discord server and sub on youtube? -->
-                                <div class="eq-slider-col"><input type="range" class="eq-slider" id="eqSlider0" min="-12" max="12" step="any" value="0"><span class="eq-percent" id="eqPercent0">50%</span><label>31</label></div>
-                                <div class="eq-slider-col"><input type="range" class="eq-slider" id="eqSlider1" min="-12" max="12" step="any" value="0"><span class="eq-percent" id="eqPercent1">50%</span><label>62</label></div>
-                                <div class="eq-slider-col"><input type="range" class="eq-slider" id="eqSlider2" min="-12" max="12" step="any" value="0"><span class="eq-percent" id="eqPercent2">50%</span><label>125</label></div>
-                                <div class="eq-slider-col"><input type="range" class="eq-slider" id="eqSlider3" min="-12" max="12" step="any" value="0"><span class="eq-percent" id="eqPercent3">50%</span><label>250</label></div>
-                                <div class="eq-slider-col"><input type="range" class="eq-slider" id="eqSlider4" min="-12" max="12" step="any" value="0"><span class="eq-percent" id="eqPercent4">50%</span><label>500</label></div>
-                                <div class="eq-slider-col"><input type="range" class="eq-slider" id="eqSlider5" min="-12" max="12" step="any" value="0"><span class="eq-percent" id="eqPercent5">50%</span><label>1k</label></div>
-                                <div class="eq-slider-col"><input type="range" class="eq-slider" id="eqSlider6" min="-12" max="12" step="any" value="0"><span class="eq-percent" id="eqPercent6">50%</span><label>2k</label></div>
-                                <div class="eq-slider-col"><input type="range" class="eq-slider" id="eqSlider7" min="-12" max="12" step="any" value="0"><span class="eq-percent" id="eqPercent7">50%</span><label>4k</label></div>
-                                <div class="eq-slider-col"><input type="range" class="eq-slider" id="eqSlider8" min="-12" max="12" step="any" value="0"><span class="eq-percent" id="eqPercent8">50%</span><label>8k</label></div>
-                                <div class="eq-slider-col"><input type="range" class="eq-slider" id="eqSlider9" min="-12" max="12" step="any" value="0"><span class="eq-percent" id="eqPercent9">50%</span><label>16k</label></div>
+                                <div class="eq-slider-col"><input type="range" class="eq-slider" id="eqSlider0" min="-12" max="12" step="0.1" value="0"><span class="eq-percent" id="eqPercent0">50%</span><label>31</label></div>
+                                <div class="eq-slider-col"><input type="range" class="eq-slider" id="eqSlider1" min="-12" max="12" step="0.1" value="0"><span class="eq-percent" id="eqPercent1">50%</span><label>62</label></div>
+                                <div class="eq-slider-col"><input type="range" class="eq-slider" id="eqSlider2" min="-12" max="12" step="0.1" value="0"><span class="eq-percent" id="eqPercent2">50%</span><label>125</label></div>
+                                <div class="eq-slider-col"><input type="range" class="eq-slider" id="eqSlider3" min="-12" max="12" step="0.1" value="0"><span class="eq-percent" id="eqPercent3">50%</span><label>250</label></div>
+                                <div class="eq-slider-col"><input type="range" class="eq-slider" id="eqSlider4" min="-12" max="12" step="0.1" value="0"><span class="eq-percent" id="eqPercent4">50%</span><label>500</label></div>
+                                <div class="eq-slider-col"><input type="range" class="eq-slider" id="eqSlider5" min="-12" max="12" step="0.1" value="0"><span class="eq-percent" id="eqPercent5">50%</span><label>1k</label></div>
+                                <div class="eq-slider-col"><input type="range" class="eq-slider" id="eqSlider6" min="-12" max="12" step="0.1" value="0"><span class="eq-percent" id="eqPercent6">50%</span><label>2k</label></div>
+                                <div class="eq-slider-col"><input type="range" class="eq-slider" id="eqSlider7" min="-12" max="12" step="0.1" value="0"><span class="eq-percent" id="eqPercent7">50%</span><label>4k</label></div>
+                                <div class="eq-slider-col"><input type="range" class="eq-slider" id="eqSlider8" min="-12" max="12" step="0.1" value="0"><span class="eq-percent" id="eqPercent8">50%</span><label>8k</label></div>
+                                <div class="eq-slider-col"><input type="range" class="eq-slider" id="eqSlider9" min="-12" max="12" step="0.1" value="0"><span class="eq-percent" id="eqPercent9">50%</span><label>16k</label></div>
                             </div>
                         </div>
 
@@ -218,7 +218,7 @@
                             <h3>Playback</h3>
                             <div class="slider-row">
                                 <label>Speed</label>
-                                <input type="range" id="speedSlider" min="0.1" max="5" step="any" value="1">
+                                <input type="range" id="speedSlider" min="0.1" max="5" step="0.01" value="1">
                                 <span id="speedLabel">1.00x</span>
                             </div>
                             <div class="toggle-row">
@@ -233,12 +233,12 @@
                             <h3>Reverb</h3>
                             <div class="slider-row">
                                 <label>Dry</label>
-                                <input type="range" id="drySlider" min="0" max="1" step="any" value="1">
+                                <input type="range" id="drySlider" min="0" max="1" step="0.01" value="1">
                                 <span class="slider-percent" id="dryPercent">100%</span>
                             </div>
                             <div class="slider-row">
                                 <label>Wet</label>
-                                <input type="range" id="wetSlider" min="0" max="1" step="any" value="0">
+                                <input type="range" id="wetSlider" min="0" max="1" step="0.01" value="0">
                                 <span class="slider-percent" id="wetPercent">0%</span>
                             </div>
                         </div>
@@ -248,12 +248,12 @@
                             <h3>Isolation</h3>
                             <div class="slider-row">
                                 <label>Stereo</label>
-                                <input type="range" id="stereoWidthSlider" min="0" max="1" step="any" value="0.5">
+                                <input type="range" id="stereoWidthSlider" min="0" max="1" step="0.01" value="0.5">
                                 <span id="stereoWidthLabel">0.50</span>
                             </div>
                             <div class="slider-row">
                                 <label>Center</label>
-                                <input type="range" id="centerGainSlider" min="0" max="1" step="any" value="0.5">
+                                <input type="range" id="centerGainSlider" min="0" max="1" step="0.01" value="0.5">
                                 <span id="centerGainLabel">0.50</span>
                             </div>
                         </div>
@@ -262,17 +262,17 @@
                             <h3>Echo</h3>
                             <div class="slider-row">
                                 <label>Time</label>
-                                <input type="range" id="echoTimeSlider" min="0.02" max="1" step="any" value="0.3">
+                                <input type="range" id="echoTimeSlider" min="0.02" max="1" step="0.01" value="0.3">
                                 <span id="echoTimeLabel">0.30s</span>
                             </div>
                             <div class="slider-row">
                                 <label>Feedback</label>
-                                <input type="range" id="echoFeedbackSlider" min="0" max="0.9" step="any" value="0.3">
+                                <input type="range" id="echoFeedbackSlider" min="0" max="0.9" step="0.01" value="0.3">
                                 <span id="echoFeedbackLabel">0.30</span>
                             </div>
                             <div class="slider-row">
                                 <label>Mix</label>
-                                <input type="range" id="echoMixSlider" min="0" max="1" step="any" value="0">
+                                <input type="range" id="echoMixSlider" min="0" max="1" step="0.01" value="0">
                                 <span id="echoMixLabel">0.00</span>
                             </div>
                         </div>
@@ -362,7 +362,7 @@
             <div class="player-main">
                 <div class="seek-control">
                     <span id="currentTimeLabel" class="seek-time">0:00</span>
-                    <input type="range" id="seekBar" min="0" max="100" value="0" step="any" aria-label="Seek through song">
+                    <input type="range" id="seekBar" min="0" max="0" value="0" step="1" aria-label="Seek through song">
                     <span id="totalTimeLabel" class="seek-time">0:00</span>
                 </div>
                 <button id="btnFavorite" class="icon-btn wigdisable" disabled><span class="material-symbols-rounded">star</span></button>
@@ -440,7 +440,7 @@
         <div class="nowplaying-controls">
             <div class="seek-control nowplaying-seek-control">
                 <span id="currentTimeNowPlayingLabel" class="seek-time">0:00</span>
-                <input type="range" id="seekBarNowPlaying" value="0" step="any" aria-label="Seek through song">
+                <input type="range" id="seekBarNowPlaying" min="0" max="0" value="0" step="1" aria-label="Seek through song">
                 <span id="totalTimeNowPlayingLabel" class="seek-time">0:00</span>
             </div>
             <div class="button-group">
