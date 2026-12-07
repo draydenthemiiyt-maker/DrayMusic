@@ -1,6 +1,6 @@
-# DrayMusic is back on Windows and is better than ever before!
+# Welcome to DrayMusic! The open-source music streaming platform for Windows, Android & macOS!
 
-With DrayMusic Desktop, You can listen to your favourite songs - Right from your Desktop!
+With DrayMusic, You can listen to your favourite songs, with extras you'll love!
 
 - Vibe to your favourite songs!
 
@@ -8,9 +8,13 @@ With DrayMusic Desktop, You can listen to your favourite songs - Right from your
 
 - Customize your sound the way you want!
 
-DrayMusic has been rebuilt from the ground up to provide a great user experience on Windows
+- Listen to songs offline, add them to your favourites list or a playlist, we will download it to your device!
 
-The desktop app requires Windows 10 or later. To build it from source, install Node.js 22.12.0 or later.
+- With themes you can make the app look the way you want! You can even make custom ones (lean more about that on our discord server)
+
+DrayMusic has been rebuilt from the ground up to provide a great user experience on Windows, macOS, & Android
+
+The desktop app requires Windows 10 & macOS 13 or later. The mobile app requires Android 7.0 or later. To build it from source, install Node.js 22.12.0 or later.
 
 Contribute to the Project/Business Contact:
 
